@@ -1,0 +1,60 @@
+{
+  "kind": "spec_vs_diff_report",
+  "version": "1.0",
+  "generatedAt": "2026-02-13T18:34:12.858Z",
+  "summary": "Frontend UI messaging and client-side time alignment were updated to 10-minute windows and 06:00–23:00 booking hours, and expiry monitoring UI now uses a 10-minute threshold. However, the diff summary does not provide evidence that the required backend enforcement (same-day/10-minute alignment/capacity limit), automatic expiry, or updated getExpiringAppointments logic were implemented in backend/main.mo (relevant portions are not shown in the truncated backend diff).",
+  "missing_requirements": [
+    {
+      "id": "REQ-1",
+      "requirement": "Update backend appointment registration rules to enforce same-day booking only, 06:00–23:00 booking hours, 10-minute slot alignment, and max 2 appointments per 10-minute window.",
+      "reason": "The diff summary for backend/main.mo does not show registerAppointment implementation or any rejection/error logic for same-day, hours, 10-minute alignment, or per-window capacity limit.",
+      "evidence": [
+        "backend/main.mo (truncated; registerAppointment not shown)"
+      ]
+    },
+    {
+      "id": "REQ-2",
+      "requirement": "Remove 5-minute grace period and implement backend automatic expiry: scheduled -> expired when now >= appointment.time + 10 minutes (window end).",
+      "reason": "No backend logic is shown that automatically transitions scheduled appointments to expired based on time; only data shape changes (windowStart/windowEnd) and a migration helper are visible.",
+      "evidence": [
+        "backend/main.mo (truncated; expiry logic not shown)",
+        "backend/migration.mo"
+      ]
+    },
+    {
+      "id": "REQ-3",
+      "requirement": "Update backend getExpiringAppointments(withinTime) to return scheduled appointments whose window end (time + 10 minutes) is within withinTime of now, excluding already-expired ones.",
+      "reason": "The diff summary does not show getExpiringAppointments implementation or filtering conditions based on window end and status == scheduled.",
+      "evidence": [
+        "backend/main.mo (truncated; getExpiringAppointments not shown)"
+      ]
+    }
+  ],
+  "hallucinated_features": [
+    {
+      "description": "Added backend state migration module that converts old appointments to include windowStart/windowEnd fields and computes these using an IST offset adjustment.",
+      "reason": "The BuildRequest did not ask for a data migration or for adding windowStart/windowEnd fields; it only specified behavioral rule enforcement and UI updates. This may be necessary, but it is not explicitly requested.",
+      "evidence": [
+        "backend/migration.mo",
+        "backend/main.mo (with migration = Migration.run)"
+      ]
+    },
+    {
+      "description": "Frontend registration computes appointment time as '10 minutes from now' rather than allowing user selection of any same-day 10-minute slot.",
+      "reason": "REQ-4 requires the computed appointment time to align with 10-minute slot rules and to enforce hours/same-day, but does not request changing the product behavior to always schedule exactly 10 minutes from current time. The diff shows a fixed +10 minute computation.",
+      "evidence": [
+        "frontend/src/components/op/OpRegistrationForm.tsx"
+      ]
+    }
+  ],
+  "confidence": 0.62,
+  "changed_files": [
+    "backend/main.mo",
+    "backend/migration.mo",
+    "frontend-file-summaries.txt",
+    "frontend/src/components/expiry/ExpiryMonitoringList.tsx",
+    "frontend/src/components/op/OpRegistrationForm.tsx",
+    "frontend/src/pages/dashboard/OpRegistrationPage.tsx",
+    "project_state.json"
+  ]
+}

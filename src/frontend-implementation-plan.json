@@ -1,0 +1,45 @@
+{
+  "kind": "implementation_plan",
+  "version": "1.0",
+  "title": "Update OP registration and expiry monitoring UI for 10-minute same-day slots (06:00–23:00) with no grace period",
+  "requirements": [
+    {
+      "id": "REQ-4",
+      "summary": "Align OP registration UI messaging and client-side validation with same-day, 06:00–23:00, 10-minute slot rules and remove any grace-period references.",
+      "acceptanceCriteria": [
+        "`frontend/src/pages/dashboard/OpRegistrationPage.tsx` no longer states “15-minute slots with a 5-minute grace period” and instead describes 10-minute slots and same-day booking within 06:00–23:00 in English.",
+        "`frontend/src/components/op/OpRegistrationForm.tsx` no longer displays “Grace Period 5 minutes after appointment time”.",
+        "The computed appointment time used during registration aligns to the backend’s 10-minute slot rules (so typical users do not hit alignment validation errors).",
+        "If a user attempts to register outside 06:00–23:00, the UI blocks submission and shows an English error message consistent with backend rules."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/dashboard/OpRegistrationPage.tsx",
+          "operation": "modify",
+          "description": "Update the informational alert copy to describe: same-day booking only, booking allowed 06:00–23:00, and appointments are 10-minute slots; remove all mentions of “15-minute slots” and any “5-minute grace period”."
+        },
+        {
+          "path": "frontend/src/components/op/OpRegistrationForm.tsx",
+          "operation": "modify",
+          "description": "Update registration time computation to produce a same-day time aligned to a 10-minute boundary (nanoseconds), add client-side blocking/validation for booking outside 06:00–23:00 with an English error message, and update the success UI to remove the “Grace Period” section and instead reflect a 10-minute appointment window (e.g., show window end time or state that the window lasts 10 minutes)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-5",
+      "summary": "Update expiry monitoring UI to use the 10-minute window model (no grace period) and drive “Expiring Soon” via the backend expiring-appointments query accordingly.",
+      "acceptanceCriteria": [
+        "`frontend/src/components/expiry/ExpiryMonitoringList.tsx` no longer hardcodes 5 minutes as the expiring threshold and no longer describes “grace period (5 minutes after scheduled time)”.",
+        "The “Expiring Soon” section is driven by a 10-minute window model and labels/countdowns match that model in English.",
+        "No user-facing text refers to a “5-minute grace period.”"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/components/expiry/ExpiryMonitoringList.tsx",
+          "operation": "modify",
+          "description": "Replace the 5-minute threshold with a 10-minute-window-based threshold passed into `useGetExpiringAppointments`, update all English labels/descriptions to remove “grace period” wording, and update countdown logic to count down to the appointment window end (prefer `appointment.windowEnd` when available; otherwise compute as `appointment.time + 10 minutes`)."
+        }
+      ]
+    }
+  ]
+}

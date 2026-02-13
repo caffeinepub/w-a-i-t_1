@@ -1,0 +1,87 @@
+{
+  "schemaVersion": "1.0.0",
+  "projectStateVersion": 3,
+  "summary": "Appointment booking system with strict time-window rules and automatic expiry behavior.",
+  "architectural_notes": [],
+  "known_issues": [
+    "Current behavior does not match required appointment expiry/booking-window rules (grace period, 10-minute no-show expiry, and per-window capacity)."
+  ],
+  "isFixRequest": true,
+  "existing_features": [
+    {
+      "id": "feature-update-the-op-registration-ui-to-match-the-new-slot-rules-show-and-enforce-same-day-booking-06-00-23-00-booking-hours-10-minute-slots-and-remove-any-user-facing-mention-of-a-5-minute-grace-period",
+      "title": "Update the OP registration UI to match the new slot rules: show and enforce same-day booking, 06:00–23:00 booking hours, 10-minute slots, and remove any user-facing mention of a 5-minute grace period.",
+      "reqIds": [
+        "REQ-4"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-update-the-expiry-monitoring-ui-to-remove-the-5-minute-grace-period-countdown-and-instead-show-appointments-nearing-the-end-of-their-10-minute-time-window-using-the-backend-s-expiring-appointments-query-accordingly",
+      "title": "Update the expiry monitoring UI to remove the 5-minute grace-period countdown and instead show appointments nearing the end of their 10-minute time window, using the backend’s expiring-appointments query accordingly.",
+      "reqIds": [
+        "REQ-5"
+      ],
+      "version": 1
+    }
+  ],
+  "new_feature_requests": [
+    {
+      "id": "AR-1",
+      "summary": "Auto-expire an appointment immediately when its scheduled time completes (no 5-minute grace period).",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-2",
+      "summary": "Restrict appointment booking hours to 6:00 AM–11:00 PM only.",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-3",
+      "summary": "Allow booking only for the same day (no future-day appointments).",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-4",
+      "summary": "If an appointment is registered and the user does not arrive within 10 minutes, the appointment should auto-expire after that 10-minute window.",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-5",
+      "summary": "Limit capacity to a maximum of two appointment registrations per 10-minute window.",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-6",
+      "summary": "Update backend appointment registration rules to enforce: (1) same-day booking only, (2) booking time must be within 06:00–23:00, (3) appointments use 10-minute time windows, and (4) a maximum of 2 appointments can be registered within the same 10-minute window.",
+      "reqIds": [
+        "REQ-1"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-7",
+      "summary": "Remove the 5-minute grace-period behavior and implement automatic expiry in the backend so that scheduled appointments automatically become `expired` when their appointment time window completes (10 minutes after the scheduled appointment time) unless their status has already changed to a non-scheduled status (e.g., arrived/served).",
+      "reqIds": [
+        "REQ-2"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-8",
+      "summary": "Update backend `getExpiringAppointments(withinTime)` to reflect the new expiry model: it must return scheduled appointments whose time window end (appointment.time + 10 minutes) is within `withinTime` of the current time.",
+      "reqIds": [
+        "REQ-3"
+      ],
+      "status": "pending"
+    }
+  ],
+  "projectName": "Enforce strict OP appointment slot rules (10-minute slots, same-day, 6AM–11PM, auto-expiry, capacity limit)",
+  "clarification_mode": "instant",
+  "clarification_rounds": 0
+}

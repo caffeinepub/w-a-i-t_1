@@ -1,0 +1,79 @@
+{
+  "kind": "coverage_report",
+  "version": "1.0",
+  "generatedAt": "2026-02-13T18:34:12.861Z",
+  "sources": {
+    "buildRequest": true,
+    "implementationPlan": true
+  },
+  "requirements": {
+    "total": 5,
+    "implemented": 2,
+    "items": [
+      {
+        "id": "REQ-1",
+        "summary": "Update backend appointment registration rules to enforce: (1) same-day booking only, (2) booking time must be within 06:00–23:00, (3) appointments use 10-minute time windows, and (4) a maximum of 2 appointments can be registered within the same 10-minute window.",
+        "status": "unknown",
+        "plannedFiles": [],
+        "matchedFiles": []
+      },
+      {
+        "id": "REQ-2",
+        "summary": "Remove the 5-minute grace-period behavior and implement automatic expiry in the backend so that scheduled appointments automatically become `expired` when their appointment time window completes (10 minutes after the scheduled appointment time) unless their status has already changed to a non-scheduled status (e.g., arrived/served).",
+        "status": "unknown",
+        "plannedFiles": [],
+        "matchedFiles": []
+      },
+      {
+        "id": "REQ-3",
+        "summary": "Update backend `getExpiringAppointments(withinTime)` to reflect the new expiry model: it must return scheduled appointments whose time window end (appointment.time + 10 minutes) is within `withinTime` of the current time.",
+        "status": "unknown",
+        "plannedFiles": [],
+        "matchedFiles": []
+      },
+      {
+        "id": "REQ-4",
+        "summary": "Update the OP registration UI to match the new slot rules: show and enforce same-day booking, 06:00–23:00 booking hours, 10-minute slots, and remove any user-facing mention of a 5-minute grace period.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/pages/dashboard/OpRegistrationPage.tsx",
+          "frontend/src/components/op/OpRegistrationForm.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/pages/dashboard/OpRegistrationPage.tsx",
+          "frontend/src/components/op/OpRegistrationForm.tsx"
+        ]
+      },
+      {
+        "id": "REQ-5",
+        "summary": "Update the expiry monitoring UI to remove the 5-minute grace-period countdown and instead show appointments nearing the end of their 10-minute time window, using the backend’s expiring-appointments query accordingly.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/components/expiry/ExpiryMonitoringList.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/components/expiry/ExpiryMonitoringList.tsx"
+        ]
+      }
+    ]
+  },
+  "changedFiles": [
+    "backend/main.mo",
+    "backend/migration.mo",
+    "build-request.json",
+    "feature_evidence.json",
+    "frontend-file-summaries.txt",
+    "frontend-implementation-plan.json",
+    "frontend/src/backend.d.ts",
+    "frontend/src/backend.ts",
+    "frontend/src/components/expiry/ExpiryMonitoringList.tsx",
+    "frontend/src/components/op/OpRegistrationForm.tsx",
+    "frontend/src/declarations/backend.did.d.ts",
+    "frontend/src/declarations/backend.did.js",
+    "frontend/src/pages/dashboard/OpRegistrationPage.tsx",
+    "project_state.json",
+    "scratch/component-selection.json",
+    "spec.md",
+    "spec_vs_diff_report.json"
+  ]
+}
