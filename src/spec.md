@@ -1,11 +1,12 @@
 # Specification
 
 ## Summary
-**Goal:** Allow appointment booking at any time within the continuous daily window of 06:00 AM to 11:00 PM IST (inclusive), and clearly communicate this range in user-facing and backend validation messages.
+**Goal:** Fix subscription activation so authenticated users can activate their own plan successfully, and ensure the UI updates immediately after activation.
 
 **Planned changes:**
-- Fix backend appointment time validation to correctly compute IST time-of-day and accept any future, same-day IST timestamp within 06:00–23:00 (inclusive), rejecting times outside the window.
-- Update backend invalid-time trap message to English and to describe the rule as “06:00 AM to 11:00 PM IST”, while still stating same-day-in-IST and must-be-in-the-future requirements.
-- Update frontend booking-hours wording anywhere shown to users (e.g., OP Registration booking rules and booking-hours violation toast) to use “06:00 AM to 11:00 PM IST” (continuous range).
+- Update backend `activateSubscription(subscription : Subscription)` authorization to allow non-admin authenticated users to activate subscriptions for their own profile.
+- Keep the requirement that the caller must have an existing user profile; return a clear error when no profile exists.
+- Update the subscription activation UI to refresh the current user profile state after activation and remove the subscription gate without a manual page refresh.
+- Show English, user-actionable errors for missing profile and generic failures while keeping the activation flow retryable.
 
-**User-visible outcome:** Users can successfully register appointments at any valid time between 06:00 AM and 11:00 PM IST (inclusive), and the UI/error messages clearly state the booking window as a continuous range.
+**User-visible outcome:** Users can select a plan and activate it successfully; on success they immediately see gated content unlock, and on failure they receive clear English guidance (including prompting profile setup when required).

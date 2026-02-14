@@ -1,68 +1,54 @@
 {
   "kind": "build_request",
-  "title": "Allow appointment booking for any time from 06:00 AM to 11:00 PM IST (not only exactly 06:00 and 11:00)",
-  "priority": "high",
+  "title": "Fix subscription activation failure so users can activate plans",
+  "priority": "normal",
   "requirements": [
     {
       "id": "REQ-1",
-      "text": "Fix backend IST time-window validation so appointments can be booked at any time-of-day from 06:00 AM to 11:00 PM IST (inclusive), rather than only being accepted at edge times. Specifically, correct the IST offset and time-of-day calculations used by appointment registration so valid same-day morning times (e.g., ~07:21 AM IST) pass validation when they are in the future and within the allowed window.",
+      "text": "Update the backend `activateSubscription(subscription : Subscription)` authorization so a normal authenticated user can activate a subscription for their own profile (i.e., do not require admin permissions for self-activation). Keep the existing requirement that the user must have an existing user profile; return a clear error if the profile does not exist.",
       "target": "backend",
       "source": {
         "messageIds": [
-          "msg-4"
+          "msg-1"
         ],
         "quotes": [
-          "APPOINTMENTS BOOK 6 AM  TO 11 PM. NOT 6 AM AND 11 PM"
+          "failed to activate subscription please make activate"
         ]
       },
       "acceptanceCriteria": [
-        "Calling registerAppointment with a same-day, future timestamp corresponding to a valid IST time between 06:00 and 23:00 (e.g., 07:21 IST) succeeds (assuming subscription/authorization rules are satisfied).",
-        "Calling registerAppointment with a same-day, future timestamp corresponding to an IST time earlier than 06:00 fails with an invalid-time trap.",
-        "Calling registerAppointment with a same-day, future timestamp corresponding to an IST time later than 23:00 fails with an invalid-time trap.",
-        "The allowed-window logic is inclusive (06:00 IST and 23:00 IST are accepted)."
+        "Calling `activateSubscription` as an authenticated non-admin user succeeds when the caller has an existing user profile.",
+        "Calling `activateSubscription` as an authenticated user without an existing user profile fails with a clear, user-actionable error indicating the profile must be created first.",
+        "After successful activation, subsequent calls that depend on `hasActiveSubscription(caller)` treat the subscription as active until `endDate`."
       ]
     },
     {
       "id": "REQ-2",
-      "text": "Update user-facing appointment booking hours text to clearly state the booking window as a continuous range using “06:00 AM to 11:00 PM IST” wording (not phrased in a way that could be interpreted as only two discrete times). Apply this phrasing anywhere the booking hours are presented to users (e.g., OP Registration booking rules and booking-hours error toast messaging).",
+      "text": "Ensure the subscription activation UI correctly reflects a successful activation by refreshing the current user profile state and removing the subscription gate once activation completes.",
       "target": "frontend",
       "source": {
         "messageIds": [
-          "msg-4"
+          "msg-1"
         ],
         "quotes": [
-          "APPOINTMENTS BOOK 6 AM  TO 11 PM. NOT 6 AM AND 11 PM"
+          "failed to activate subscription please make activate"
         ]
       },
       "acceptanceCriteria": [
-        "The OP Registration page booking rules display booking hours using the phrase “06:00 AM to 11:00 PM IST”.",
-        "When backend validation fails due to booking-hours violation, the toast message uses “06:00 AM to 11:00 PM IST” phrasing."
-      ]
-    },
-    {
-      "id": "REQ-3",
-      "text": "Update the backend invalid-time trap message for appointment registration so it states the booking window in English using “06:00 AM to 11:00 PM IST” phrasing (continuous range), while still including the same-day-in-IST and future-time requirements.",
-      "target": "backend",
-      "source": {
-        "messageIds": [
-          "msg-4"
-        ],
-        "quotes": [
-          "APPOINTMENTS BOOK 6 AM  TO 11 PM. NOT 6 AM AND 11 PM"
-        ]
-      },
-      "acceptanceCriteria": [
-        "When registerAppointment rejects an invalid time, the trap message is in English and describes the rule as a time range “06:00 AM to 11:00 PM IST” (continuous range), plus same-day-in-IST and must-be-in-the-future requirements."
+        "From the subscription gate, selecting a plan and clicking “Activate Plan” results in a success toast and the gated content becomes accessible without requiring a manual page refresh.",
+        "If activation fails due to a missing user profile, show a user-facing English error instructing the user to set up their hospital profile first.",
+        "If activation fails for any other reason, show a generic English error message and keep the activation dialog usable for retry."
       ]
     }
   ],
   "constraints": [
-    "Backend must remain a single Motoko actor in backend/main.mo; do not introduce additional backend services.",
-    "Do not edit frontend files under frontend/src/hooks/useInternetIdentity.ts(x), frontend/src/hooks/useActor.ts, frontend/src/main.tsx, or any files in frontend/src/components/ui (compose instead)."
+    "Backend must remain a single Motoko actor in backend/main.mo.",
+    "Do not edit frontend files under frontend/src/hooks/useInternetIdentity.ts, frontend/src/hooks/useInternetIdentity.tsx, frontend/src/hooks/useActor.ts, frontend/src/main.tsx, or any sources under frontend/src/components/ui (compose them instead).",
+    "Use English for all user-facing text."
   ],
   "nonGoals": [
-    "Adding a user-controlled appointment time picker UI (current flow may remain auto-scheduled) unless required to satisfy the booking-window behavior.",
-    "Changing subscription gating, authorization rules, or appointment capacity rules beyond what is needed to fix the time-window validation issue."
+    "Implementing real payment processing or Stripe-based subscription purchase flow.",
+    "Adding third-party authentication providers beyond Internet Identity.",
+    "Adding external databases or off-chain storage."
   ],
   "imageRequirements": {
     "required": [],

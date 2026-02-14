@@ -1,25 +1,31 @@
 {
   "kind": "implementation_plan",
   "version": "1.0",
-  "title": "Clarify appointment booking window as a continuous IST range in UI copy",
+  "title": "Refresh subscription state after activation to remove subscription gate",
   "requirements": [
     {
       "id": "REQ-2",
-      "summary": "Update all user-facing booking-hours text to clearly communicate a continuous booking window of “06:00 AM to 11:00 PM IST”, including OP Registration rules and booking-hours violation toast messaging.",
+      "summary": "Make subscription activation update the current user profile state immediately so gated dashboard features unlock without a manual refresh, and show clear English errors on failure.",
       "acceptanceCriteria": [
-        "The OP Registration page booking rules display booking hours using the phrase “06:00 AM to 11:00 PM IST”.",
-        "When backend validation fails due to booking-hours violation, the toast message uses “06:00 AM to 11:00 PM IST” phrasing."
+        "From the subscription gate, selecting a plan and clicking “Activate Plan” results in a success toast and the gated content becomes accessible without requiring a manual page refresh.",
+        "If activation fails due to a missing user profile, show a user-facing English error instructing the user to set up their hospital profile first.",
+        "If activation fails for any other reason, show a generic English error message and keep the activation dialog usable for retry."
       ],
       "file_operations": [
         {
-          "path": "frontend/src/pages/dashboard/OpRegistrationPage.tsx",
+          "path": "frontend/src/hooks/useQueries.ts",
           "operation": "modify",
-          "description": "Update the Booking Rules copy so the booking window is explicitly phrased as a continuous range using “06:00 AM to 11:00 PM IST” (avoid any wording that could be read as two discrete times)."
+          "description": "Strengthen the subscription activation mutation to reliably refresh the cached current user profile after a successful activation (e.g., invalidate and then refetch the ['currentUserProfile'] query) so components using useGetCallerUserProfile (including SubscriptionGate) re-render immediately with the active subscription."
         },
         {
-          "path": "frontend/src/utils/appointmentRegistrationErrors.ts",
+          "path": "frontend/src/components/subscription/SubscriptionActivateDialog.tsx",
           "operation": "modify",
-          "description": "Ensure the booking-hours violation toast text uses the exact continuous-range phrasing “06:00 AM to 11:00 PM IST”, and adjust booking-hours error detection patterns as needed so booking-hours failures reliably map to this message."
+          "description": "After successful activation, explicitly refresh the current user profile state (by triggering a React Query refetch for ['currentUserProfile'] and awaiting it before closing) to ensure the subscription gate is removed without a full page refresh; improve error handling by mapping the backend missing-profile failure into a clear English message telling the user to set up their hospital profile first, and use a generic English error for all other failures while keeping the dialog open for retry."
+        },
+        {
+          "path": "frontend/src/components/subscription/SubscriptionGate.tsx",
+          "operation": "modify",
+          "description": "Ensure the gate reacts cleanly to profile refreshes by relying on the latest useGetCallerUserProfile data and avoiding stale checks; keep the gated content accessible immediately once the refreshed profile indicates an active, non-expired subscription."
         }
       ]
     }

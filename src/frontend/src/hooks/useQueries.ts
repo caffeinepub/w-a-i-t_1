@@ -44,10 +44,12 @@ export function useActivateSubscription() {
   return useMutation({
     mutationFn: async (subscription: Subscription) => {
       if (!actor) throw new Error('Actor not available');
-      return actor.activateSubscription(subscription);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['currentUserProfile'] });
+      await actor.activateSubscription(subscription);
+      // Immediately refetch the profile after activation to ensure fresh data
+      await queryClient.refetchQueries({ 
+        queryKey: ['currentUserProfile'],
+        type: 'active'
+      });
     },
   });
 }

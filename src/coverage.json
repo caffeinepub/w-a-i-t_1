@@ -1,41 +1,36 @@
 {
   "kind": "coverage_report",
   "version": "1.0",
-  "generatedAt": "2026-02-14T02:01:13.403Z",
+  "generatedAt": "2026-02-14T05:21:09.971Z",
   "sources": {
     "buildRequest": true,
     "implementationPlan": true
   },
   "requirements": {
-    "total": 3,
+    "total": 2,
     "implemented": 1,
     "items": [
       {
         "id": "REQ-1",
-        "summary": "Fix backend IST time-window validation so appointments can be booked at any time-of-day from 06:00 AM to 11:00 PM IST (inclusive), rather than only being accepted at edge times. Specifically, correct the IST offset and time-of-day calculations used by appointment registration so valid same-day morning times (e.g., ~07:21 AM IST) pass validation when they are in the future and within the allowed window.",
+        "summary": "Update the backend `activateSubscription(subscription : Subscription)` authorization so a normal authenticated user can activate a subscription for their own profile (i.e., do not require admin permissions for self-activation). Keep the existing requirement that the user must have an existing user profile; return a clear error if the profile does not exist.",
         "status": "unknown",
         "plannedFiles": [],
         "matchedFiles": []
       },
       {
         "id": "REQ-2",
-        "summary": "Update user-facing appointment booking hours text to clearly state the booking window as a continuous range using “06:00 AM to 11:00 PM IST” wording (not phrased in a way that could be interpreted as only two discrete times). Apply this phrasing anywhere the booking hours are presented to users (e.g., OP Registration booking rules and booking-hours error toast messaging).",
+        "summary": "Ensure the subscription activation UI correctly reflects a successful activation by refreshing the current user profile state and removing the subscription gate once activation completes.",
         "status": "implemented",
         "plannedFiles": [
-          "frontend/src/pages/dashboard/OpRegistrationPage.tsx",
-          "frontend/src/utils/appointmentRegistrationErrors.ts"
+          "frontend/src/hooks/useQueries.ts",
+          "frontend/src/components/subscription/SubscriptionActivateDialog.tsx",
+          "frontend/src/components/subscription/SubscriptionGate.tsx"
         ],
         "matchedFiles": [
-          "frontend/src/pages/dashboard/OpRegistrationPage.tsx",
-          "frontend/src/utils/appointmentRegistrationErrors.ts"
+          "frontend/src/hooks/useQueries.ts",
+          "frontend/src/components/subscription/SubscriptionActivateDialog.tsx",
+          "frontend/src/components/subscription/SubscriptionGate.tsx"
         ]
-      },
-      {
-        "id": "REQ-3",
-        "summary": "Update the backend invalid-time trap message for appointment registration so it states the booking window in English using “06:00 AM to 11:00 PM IST” phrasing (continuous range), while still including the same-day-in-IST and future-time requirements.",
-        "status": "unknown",
-        "plannedFiles": [],
-        "matchedFiles": []
       }
     ]
   },
@@ -45,8 +40,9 @@
     "feature_evidence.json",
     "frontend-file-summaries.txt",
     "frontend-implementation-plan.json",
-    "frontend/src/pages/dashboard/OpRegistrationPage.tsx",
-    "frontend/src/utils/appointmentRegistrationErrors.ts",
+    "frontend/src/components/subscription/SubscriptionActivateDialog.tsx",
+    "frontend/src/components/subscription/SubscriptionGate.tsx",
+    "frontend/src/hooks/useQueries.ts",
     "project_state.json",
     "scratch/component-selection.json",
     "spec.md",

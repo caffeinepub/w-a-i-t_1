@@ -2,11 +2,12 @@
   "kind": "feature_evidence_report",
   "features": [
     {
-      "featureId": "feature-update-user-facing-appointment-booking-hours-text-to-clearly-state-the-booking-window-as-a-continuous-range-using-06-00-am-to-11-00-pm-ist-wording-not-phrased-in-a-way-that-could-be-interpreted-as-only-two-discrete-times-apply-this-phrasing-anywhere-the-booking-hours-are-presented-to-users-e-g-op-registration-booking-rules-and-booking-hours-error-toast-messaging",
-      "featureTitle": "Update user-facing appointment booking hours text to clearly state the booking window as a continuous range using “06:00 AM to 11:00 PM IST” wording (not phrased in a way that could be interpreted as only two discrete times). Apply this phrasing anywhere the booking hours are presented to users (e.g., OP Registration booking rules and booking-hours error toast messaging).",
+      "featureId": "feature-ensure-the-subscription-activation-ui-correctly-reflects-a-successful-activation-by-refreshing-the-current-user-profile-state-and-removing-the-subscription-gate-once-activation-completes",
+      "featureTitle": "Ensure the subscription activation UI correctly reflects a successful activation by refreshing the current user profile state and removing the subscription gate once activation completes.",
       "files": [
-        "frontend/src/pages/dashboard/OpRegistrationPage.tsx",
-        "frontend/src/utils/appointmentRegistrationErrors.ts"
+        "frontend/src/components/subscription/SubscriptionActivateDialog.tsx",
+        "frontend/src/components/subscription/SubscriptionGate.tsx",
+        "frontend/src/hooks/useQueries.ts"
       ],
       "components": [
         "authorization@4.0.0",

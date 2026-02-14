@@ -45,8 +45,13 @@ export default function SubscriptionActivateDialog() {
   const activateSubscription = useActivateSubscription();
 
   const handleActivate = async () => {
-    if (!selectedPlan || !userProfile) {
-      toast.error('Please select a plan and ensure your hospital profile is set up.');
+    if (!selectedPlan) {
+      toast.error('Please select a plan.');
+      return;
+    }
+
+    if (!userProfile) {
+      toast.error('Please set up your hospital profile before activating a subscription.');
       return;
     }
 
@@ -54,23 +59,31 @@ export default function SubscriptionActivateDialog() {
     const endDate = BigInt((Date.now() + selectedPlan.duration * 24 * 60 * 60 * 1000) * 1_000_000);
 
     try {
+      // The mutation now handles the refetch internally and waits for it
       await activateSubscription.mutateAsync({
         plan: selectedPlan.id,
         startDate,
         endDate,
         active: true,
       });
+      
       toast.success(`${selectedPlan.name} activated successfully!`);
       setOpen(false);
       setSelectedPlan(null);
     } catch (error: any) {
       console.error('Subscription activation error:', error);
       const errorMessage = error?.message || 'Failed to activate subscription';
-      if (errorMessage.includes('profile does not exist')) {
+      
+      // Parse backend error messages for user-friendly display
+      if (errorMessage.includes('profile does not exist') || errorMessage.includes('User profile does not exist')) {
         toast.error('Please set up your hospital profile before activating a subscription.');
+      } else if (errorMessage.includes('Unauthorized')) {
+        toast.error('You must be logged in to activate a subscription.');
       } else {
         toast.error('Failed to activate subscription. Please try again.');
       }
+      
+      // Keep dialog open on error so user can retry
     }
   };
 
@@ -123,7 +136,7 @@ export default function SubscriptionActivateDialog() {
         </div>
 
         <div className="flex justify-end gap-3 mt-6">
-          <Button variant="outline" onClick={() => setOpen(false)}>
+          <Button variant="outline" onClick={() => setOpen(false)} disabled={activateSubscription.isPending}>
             Cancel
           </Button>
           <Button

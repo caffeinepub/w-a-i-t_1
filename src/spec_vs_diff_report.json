@@ -1,49 +1,26 @@
 {
   "kind": "spec_vs_diff_report",
   "version": "1.0",
-  "generatedAt": "2026-02-14T02:01:13.401Z",
-  "summary": "Backend time-window logic was updated to use an IST offset and a continuous 06:00–23:00 IST inclusive range. Frontend user-facing wording was updated to “06:00 AM to 11:00 PM IST” in OP Registration booking rules and in appointment-registration error parsing. However, evidence of the required backend invalid-time trap message update is not present in the diff summary, and the backend “same-day-in-IST” validation appears to be approximated as “within next 24 hours” rather than true IST calendar-day validation.",
+  "generatedAt": "2026-02-14T05:21:09.968Z",
+  "summary": "Frontend changes implement subscription activation UX improvements (refetch profile after activation, show success/error toasts, keep dialog usable on failure, gate reacts to refreshed profile). Backend change for `activateSubscription` authorization/self-activation cannot be verified from the provided truncated backend diff (no evidence of the function change).",
   "missing_requirements": [
     {
       "id": "REQ-1",
-      "requirement": "Ensure appointment registration enforces the same-day-in-IST requirement (calendar day in IST), while allowing any time-of-day between 06:00 AM and 11:00 PM IST inclusive.",
-      "reason": "The new backend logic uses `let isSameDay = time > now and (time - now) < NANOS_PER_DAY;`, which checks that the appointment is within the next 24 hours rather than being on the same IST calendar day. This may allow next-day times (in IST) as long as they are <24h away, and may reject/accept edge cases incorrectly around IST midnight.",
+      "requirement": "Update backend `activateSubscription(subscription : Subscription)` authorization so an authenticated non-admin user can activate a subscription for their own profile, while still requiring an existing user profile and returning a clear error if missing; ensure `hasActiveSubscription(caller)` treats it as active until `endDate`.",
+      "reason": "The diff excerpt for `backend/main.mo` is truncated and does not include the `activateSubscription` implementation or its authorization checks/error messages, so there is no evidence this requirement was implemented.",
       "evidence": [
-        "backend/main.mo"
-      ]
-    },
-    {
-      "id": "REQ-3",
-      "requirement": "Update the backend invalid-time trap message for appointment registration to English wording that includes “06:00 AM to 11:00 PM IST” as a continuous range, plus same-day-in-IST and future-time requirements.",
-      "reason": "The diff summary shows new helper functions/constants for IST window validation but does not include any evidence of a changed `trap`/error message string for invalid appointment times. Since backend/main.mo is truncated and no trap text is shown, this requirement cannot be confirmed as implemented.",
-      "evidence": [
-        "backend/main.mo"
+        "backend/main.mo (truncated; `activateSubscription` not shown)"
       ]
     }
   ],
-  "hallucinated_features": [
-    {
-      "description": "Added `windowStart` and `windowEnd` fields to the `Appointment` type.",
-      "reason": "The BuildRequest only asks to fix validation and update wording/messages; it does not request schema changes to include window start/end on appointments.",
-      "evidence": [
-        "backend/main.mo"
-      ]
-    },
-    {
-      "description": "Modified project metadata files (`project_state.json`, `frontend-file-summaries.txt`).",
-      "reason": "These changes are not part of the requested functional requirements (backend validation + message text updates).",
-      "evidence": [
-        "project_state.json",
-        "frontend-file-summaries.txt"
-      ]
-    }
-  ],
-  "confidence": 0.63,
+  "hallucinated_features": [],
+  "confidence": 0.62,
   "changed_files": [
     "backend/main.mo",
     "frontend-file-summaries.txt",
-    "frontend/src/pages/dashboard/OpRegistrationPage.tsx",
-    "frontend/src/utils/appointmentRegistrationErrors.ts",
+    "frontend/src/components/subscription/SubscriptionActivateDialog.tsx",
+    "frontend/src/components/subscription/SubscriptionGate.tsx",
+    "frontend/src/hooks/useQueries.ts",
     "project_state.json"
   ]
 }

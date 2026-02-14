@@ -21,12 +21,12 @@ export default function SubscriptionGate({ children }: SubscriptionGateProps) {
   }
 
   // Check if subscription exists, is active, and not expired
+  // Use the latest data from the query to ensure we react to profile refreshes
   const subscription = userProfile?.subscription;
-  const isSubscriptionActive = 
-    subscription !== null &&
-    subscription !== undefined &&
-    subscription.active === true &&
-    subscription.endDate > BigInt(Date.now() * 1_000_000);
+  const hasSubscription = subscription !== null && subscription !== undefined;
+  const isActive = hasSubscription && subscription.active === true;
+  const isNotExpired = hasSubscription && subscription.endDate > BigInt(Date.now() * 1_000_000);
+  const isSubscriptionActive = hasSubscription && isActive && isNotExpired;
 
   if (!isSubscriptionActive) {
     return (

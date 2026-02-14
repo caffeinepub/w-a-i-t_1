@@ -6,8 +6,8 @@ import Runtime "mo:core/Runtime";
 import Time "mo:core/Time";
 import Order "mo:core/Order";
 import Iter "mo:core/Iter";
-
 import Nat "mo:core/Nat";
+
 import AccessControl "authorization/access-control";
 import MixinAuthorization "authorization/MixinAuthorization";
 
@@ -101,8 +101,6 @@ actor {
 
   func isSelectableTime(time : Time.Time) : Bool {
     let now = Time.now();
-
-    // Check if appointment is today, in the future and within the IST window
     let isSameDay = time > now and (time - now) < NANOS_PER_DAY;
     isSameDay and isWithinISTTimeWindow(time)
   };
@@ -437,19 +435,19 @@ actor {
   };
 
   public shared ({ caller }) func activateSubscription(subscription : Subscription) : async () {
-    if (not (AccessControl.hasPermission(accessControlState, caller, #admin))) {
-      Runtime.trap("Unauthorized: Only admins can activate subscriptions");
+    if (not (AccessControl.hasPermission(accessControlState, caller, #user))) {
+      Runtime.trap("Unauthorized: Only authenticated users can activate subscriptions");
     };
 
-    let userProfile = switch (userProfiles.get(caller)) {
+    switch (userProfiles.get(caller)) {
       case (null) { Runtime.trap("User profile does not exist") };
-      case (?profile) { profile };
+      case (?userProfile) {
+        let updatedProfile : UserProfile = {
+          hospitalName = userProfile.hospitalName;
+          subscription = ?subscription;
+        };
+        userProfiles.add(caller, updatedProfile);
+      };
     };
-
-    let updatedProfile : UserProfile = {
-      hospitalName = userProfile.hospitalName;
-      subscription = ?subscription;
-    };
-    userProfiles.add(caller, updatedProfile);
   };
 };
