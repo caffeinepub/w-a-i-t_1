@@ -1,76 +1,52 @@
 {
   "kind": "coverage_report",
   "version": "1.0",
-  "generatedAt": "2026-02-13T18:34:12.861Z",
+  "generatedAt": "2026-02-14T02:01:13.403Z",
   "sources": {
     "buildRequest": true,
     "implementationPlan": true
   },
   "requirements": {
-    "total": 5,
-    "implemented": 2,
+    "total": 3,
+    "implemented": 1,
     "items": [
       {
         "id": "REQ-1",
-        "summary": "Update backend appointment registration rules to enforce: (1) same-day booking only, (2) booking time must be within 06:00–23:00, (3) appointments use 10-minute time windows, and (4) a maximum of 2 appointments can be registered within the same 10-minute window.",
+        "summary": "Fix backend IST time-window validation so appointments can be booked at any time-of-day from 06:00 AM to 11:00 PM IST (inclusive), rather than only being accepted at edge times. Specifically, correct the IST offset and time-of-day calculations used by appointment registration so valid same-day morning times (e.g., ~07:21 AM IST) pass validation when they are in the future and within the allowed window.",
         "status": "unknown",
         "plannedFiles": [],
         "matchedFiles": []
       },
       {
         "id": "REQ-2",
-        "summary": "Remove the 5-minute grace-period behavior and implement automatic expiry in the backend so that scheduled appointments automatically become `expired` when their appointment time window completes (10 minutes after the scheduled appointment time) unless their status has already changed to a non-scheduled status (e.g., arrived/served).",
-        "status": "unknown",
-        "plannedFiles": [],
-        "matchedFiles": []
+        "summary": "Update user-facing appointment booking hours text to clearly state the booking window as a continuous range using “06:00 AM to 11:00 PM IST” wording (not phrased in a way that could be interpreted as only two discrete times). Apply this phrasing anywhere the booking hours are presented to users (e.g., OP Registration booking rules and booking-hours error toast messaging).",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/pages/dashboard/OpRegistrationPage.tsx",
+          "frontend/src/utils/appointmentRegistrationErrors.ts"
+        ],
+        "matchedFiles": [
+          "frontend/src/pages/dashboard/OpRegistrationPage.tsx",
+          "frontend/src/utils/appointmentRegistrationErrors.ts"
+        ]
       },
       {
         "id": "REQ-3",
-        "summary": "Update backend `getExpiringAppointments(withinTime)` to reflect the new expiry model: it must return scheduled appointments whose time window end (appointment.time + 10 minutes) is within `withinTime` of the current time.",
+        "summary": "Update the backend invalid-time trap message for appointment registration so it states the booking window in English using “06:00 AM to 11:00 PM IST” phrasing (continuous range), while still including the same-day-in-IST and future-time requirements.",
         "status": "unknown",
         "plannedFiles": [],
         "matchedFiles": []
-      },
-      {
-        "id": "REQ-4",
-        "summary": "Update the OP registration UI to match the new slot rules: show and enforce same-day booking, 06:00–23:00 booking hours, 10-minute slots, and remove any user-facing mention of a 5-minute grace period.",
-        "status": "implemented",
-        "plannedFiles": [
-          "frontend/src/pages/dashboard/OpRegistrationPage.tsx",
-          "frontend/src/components/op/OpRegistrationForm.tsx"
-        ],
-        "matchedFiles": [
-          "frontend/src/pages/dashboard/OpRegistrationPage.tsx",
-          "frontend/src/components/op/OpRegistrationForm.tsx"
-        ]
-      },
-      {
-        "id": "REQ-5",
-        "summary": "Update the expiry monitoring UI to remove the 5-minute grace-period countdown and instead show appointments nearing the end of their 10-minute time window, using the backend’s expiring-appointments query accordingly.",
-        "status": "implemented",
-        "plannedFiles": [
-          "frontend/src/components/expiry/ExpiryMonitoringList.tsx"
-        ],
-        "matchedFiles": [
-          "frontend/src/components/expiry/ExpiryMonitoringList.tsx"
-        ]
       }
     ]
   },
   "changedFiles": [
     "backend/main.mo",
-    "backend/migration.mo",
     "build-request.json",
     "feature_evidence.json",
     "frontend-file-summaries.txt",
     "frontend-implementation-plan.json",
-    "frontend/src/backend.d.ts",
-    "frontend/src/backend.ts",
-    "frontend/src/components/expiry/ExpiryMonitoringList.tsx",
-    "frontend/src/components/op/OpRegistrationForm.tsx",
-    "frontend/src/declarations/backend.did.d.ts",
-    "frontend/src/declarations/backend.did.js",
     "frontend/src/pages/dashboard/OpRegistrationPage.tsx",
+    "frontend/src/utils/appointmentRegistrationErrors.ts",
     "project_state.json",
     "scratch/component-selection.json",
     "spec.md",

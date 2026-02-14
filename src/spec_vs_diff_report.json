@@ -1,60 +1,49 @@
 {
   "kind": "spec_vs_diff_report",
   "version": "1.0",
-  "generatedAt": "2026-02-13T18:34:12.858Z",
-  "summary": "Frontend UI messaging and client-side time alignment were updated to 10-minute windows and 06:00–23:00 booking hours, and expiry monitoring UI now uses a 10-minute threshold. However, the diff summary does not provide evidence that the required backend enforcement (same-day/10-minute alignment/capacity limit), automatic expiry, or updated getExpiringAppointments logic were implemented in backend/main.mo (relevant portions are not shown in the truncated backend diff).",
+  "generatedAt": "2026-02-14T02:01:13.401Z",
+  "summary": "Backend time-window logic was updated to use an IST offset and a continuous 06:00–23:00 IST inclusive range. Frontend user-facing wording was updated to “06:00 AM to 11:00 PM IST” in OP Registration booking rules and in appointment-registration error parsing. However, evidence of the required backend invalid-time trap message update is not present in the diff summary, and the backend “same-day-in-IST” validation appears to be approximated as “within next 24 hours” rather than true IST calendar-day validation.",
   "missing_requirements": [
     {
       "id": "REQ-1",
-      "requirement": "Update backend appointment registration rules to enforce same-day booking only, 06:00–23:00 booking hours, 10-minute slot alignment, and max 2 appointments per 10-minute window.",
-      "reason": "The diff summary for backend/main.mo does not show registerAppointment implementation or any rejection/error logic for same-day, hours, 10-minute alignment, or per-window capacity limit.",
+      "requirement": "Ensure appointment registration enforces the same-day-in-IST requirement (calendar day in IST), while allowing any time-of-day between 06:00 AM and 11:00 PM IST inclusive.",
+      "reason": "The new backend logic uses `let isSameDay = time > now and (time - now) < NANOS_PER_DAY;`, which checks that the appointment is within the next 24 hours rather than being on the same IST calendar day. This may allow next-day times (in IST) as long as they are <24h away, and may reject/accept edge cases incorrectly around IST midnight.",
       "evidence": [
-        "backend/main.mo (truncated; registerAppointment not shown)"
-      ]
-    },
-    {
-      "id": "REQ-2",
-      "requirement": "Remove 5-minute grace period and implement backend automatic expiry: scheduled -> expired when now >= appointment.time + 10 minutes (window end).",
-      "reason": "No backend logic is shown that automatically transitions scheduled appointments to expired based on time; only data shape changes (windowStart/windowEnd) and a migration helper are visible.",
-      "evidence": [
-        "backend/main.mo (truncated; expiry logic not shown)",
-        "backend/migration.mo"
+        "backend/main.mo"
       ]
     },
     {
       "id": "REQ-3",
-      "requirement": "Update backend getExpiringAppointments(withinTime) to return scheduled appointments whose window end (time + 10 minutes) is within withinTime of now, excluding already-expired ones.",
-      "reason": "The diff summary does not show getExpiringAppointments implementation or filtering conditions based on window end and status == scheduled.",
+      "requirement": "Update the backend invalid-time trap message for appointment registration to English wording that includes “06:00 AM to 11:00 PM IST” as a continuous range, plus same-day-in-IST and future-time requirements.",
+      "reason": "The diff summary shows new helper functions/constants for IST window validation but does not include any evidence of a changed `trap`/error message string for invalid appointment times. Since backend/main.mo is truncated and no trap text is shown, this requirement cannot be confirmed as implemented.",
       "evidence": [
-        "backend/main.mo (truncated; getExpiringAppointments not shown)"
+        "backend/main.mo"
       ]
     }
   ],
   "hallucinated_features": [
     {
-      "description": "Added backend state migration module that converts old appointments to include windowStart/windowEnd fields and computes these using an IST offset adjustment.",
-      "reason": "The BuildRequest did not ask for a data migration or for adding windowStart/windowEnd fields; it only specified behavioral rule enforcement and UI updates. This may be necessary, but it is not explicitly requested.",
+      "description": "Added `windowStart` and `windowEnd` fields to the `Appointment` type.",
+      "reason": "The BuildRequest only asks to fix validation and update wording/messages; it does not request schema changes to include window start/end on appointments.",
       "evidence": [
-        "backend/migration.mo",
-        "backend/main.mo (with migration = Migration.run)"
+        "backend/main.mo"
       ]
     },
     {
-      "description": "Frontend registration computes appointment time as '10 minutes from now' rather than allowing user selection of any same-day 10-minute slot.",
-      "reason": "REQ-4 requires the computed appointment time to align with 10-minute slot rules and to enforce hours/same-day, but does not request changing the product behavior to always schedule exactly 10 minutes from current time. The diff shows a fixed +10 minute computation.",
+      "description": "Modified project metadata files (`project_state.json`, `frontend-file-summaries.txt`).",
+      "reason": "These changes are not part of the requested functional requirements (backend validation + message text updates).",
       "evidence": [
-        "frontend/src/components/op/OpRegistrationForm.tsx"
+        "project_state.json",
+        "frontend-file-summaries.txt"
       ]
     }
   ],
-  "confidence": 0.62,
+  "confidence": 0.63,
   "changed_files": [
     "backend/main.mo",
-    "backend/migration.mo",
     "frontend-file-summaries.txt",
-    "frontend/src/components/expiry/ExpiryMonitoringList.tsx",
-    "frontend/src/components/op/OpRegistrationForm.tsx",
     "frontend/src/pages/dashboard/OpRegistrationPage.tsx",
+    "frontend/src/utils/appointmentRegistrationErrors.ts",
     "project_state.json"
   ]
 }

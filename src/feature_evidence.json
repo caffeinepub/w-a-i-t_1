@@ -2,11 +2,11 @@
   "kind": "feature_evidence_report",
   "features": [
     {
-      "featureId": "feature-update-the-op-registration-ui-to-match-the-new-slot-rules-show-and-enforce-same-day-booking-06-00-23-00-booking-hours-10-minute-slots-and-remove-any-user-facing-mention-of-a-5-minute-grace-period",
-      "featureTitle": "Update the OP registration UI to match the new slot rules: show and enforce same-day booking, 06:00–23:00 booking hours, 10-minute slots, and remove any user-facing mention of a 5-minute grace period.",
+      "featureId": "feature-update-user-facing-appointment-booking-hours-text-to-clearly-state-the-booking-window-as-a-continuous-range-using-06-00-am-to-11-00-pm-ist-wording-not-phrased-in-a-way-that-could-be-interpreted-as-only-two-discrete-times-apply-this-phrasing-anywhere-the-booking-hours-are-presented-to-users-e-g-op-registration-booking-rules-and-booking-hours-error-toast-messaging",
+      "featureTitle": "Update user-facing appointment booking hours text to clearly state the booking window as a continuous range using “06:00 AM to 11:00 PM IST” wording (not phrased in a way that could be interpreted as only two discrete times). Apply this phrasing anywhere the booking hours are presented to users (e.g., OP Registration booking rules and booking-hours error toast messaging).",
       "files": [
-        "frontend/src/components/op/OpRegistrationForm.tsx",
-        "frontend/src/pages/dashboard/OpRegistrationPage.tsx"
+        "frontend/src/pages/dashboard/OpRegistrationPage.tsx",
+        "frontend/src/utils/appointmentRegistrationErrors.ts"
       ],
       "components": [
         "authorization@4.0.0",
@@ -17,26 +17,7 @@
         "github-export-icp-cli@1.0.0"
       ],
       "testIds": [
-        "REQ-4"
-      ],
-      "confidence": "high"
-    },
-    {
-      "featureId": "feature-update-the-expiry-monitoring-ui-to-remove-the-5-minute-grace-period-countdown-and-instead-show-appointments-nearing-the-end-of-their-10-minute-time-window-using-the-backend-s-expiring-appointments-query-accordingly",
-      "featureTitle": "Update the expiry monitoring UI to remove the 5-minute grace-period countdown and instead show appointments nearing the end of their 10-minute time window, using the backend’s expiring-appointments query accordingly.",
-      "files": [
-        "frontend/src/components/expiry/ExpiryMonitoringList.tsx"
-      ],
-      "components": [
-        "authorization@4.0.0",
-        "core-infrastructure@1.0.2",
-        "shadcn-ui@1.0.0",
-        "build-template-react@1.0.0",
-        "initial-app@1.0.0",
-        "github-export-icp-cli@1.0.0"
-      ],
-      "testIds": [
-        "REQ-5"
+        "REQ-2"
       ],
       "confidence": "high"
     }

@@ -1,111 +1,68 @@
 {
   "kind": "build_request",
-  "title": "Enforce strict OP appointment slot rules (10-minute slots, same-day, 6AM–11PM, auto-expiry, capacity limit)",
-  "priority": "normal",
+  "title": "Allow appointment booking for any time from 06:00 AM to 11:00 PM IST (not only exactly 06:00 and 11:00)",
+  "priority": "high",
   "requirements": [
     {
       "id": "REQ-1",
-      "text": "Update backend appointment registration rules to enforce: (1) same-day booking only, (2) booking time must be within 06:00–23:00, (3) appointments use 10-minute time windows, and (4) a maximum of 2 appointments can be registered within the same 10-minute window.",
+      "text": "Fix backend IST time-window validation so appointments can be booked at any time-of-day from 06:00 AM to 11:00 PM IST (inclusive), rather than only being accepted at edge times. Specifically, correct the IST offset and time-of-day calculations used by appointment registration so valid same-day morning times (e.g., ~07:21 AM IST) pass validation when they are in the future and within the allowed window.",
       "target": "backend",
       "source": {
         "messageIds": [
           "msg-4"
         ],
         "quotes": [
-          "there is no grace 5 minutes time  TO EXPIRY ... and we  only book appointment  on 6 AM -  11PM ... SAME DAY ... on that 10 mins  , two  appointment registration allowed"
+          "APPOINTMENTS BOOK 6 AM  TO 11 PM. NOT 6 AM AND 11 PM"
         ]
       },
       "acceptanceCriteria": [
-        "If `registerAppointment(department, time)` is called with a time not on the same day as the canister's current time, the call is rejected with a clear error message.",
-        "If `registerAppointment(department, time)` is called with a time outside 06:00–23:00 (inclusive start, exclusive end), the call is rejected with a clear error message.",
-        "If `registerAppointment(department, time)` is called with a time not aligned to a 10-minute boundary (as defined by backend rules), the call is rejected with a clear error message.",
-        "If 2 appointments already exist in the same 10-minute window for the caller (regardless of department/status limited to relevant statuses), a 3rd registration in that same window is rejected with a clear error message.",
-        "Valid registrations succeed and persist as `status = \"scheduled\"` appointments."
+        "Calling registerAppointment with a same-day, future timestamp corresponding to a valid IST time between 06:00 and 23:00 (e.g., 07:21 IST) succeeds (assuming subscription/authorization rules are satisfied).",
+        "Calling registerAppointment with a same-day, future timestamp corresponding to an IST time earlier than 06:00 fails with an invalid-time trap.",
+        "Calling registerAppointment with a same-day, future timestamp corresponding to an IST time later than 23:00 fails with an invalid-time trap.",
+        "The allowed-window logic is inclusive (06:00 IST and 23:00 IST are accepted)."
       ]
     },
     {
       "id": "REQ-2",
-      "text": "Remove the 5-minute grace-period behavior and implement automatic expiry in the backend so that scheduled appointments automatically become `expired` when their appointment time window completes (10 minutes after the scheduled appointment time) unless their status has already changed to a non-scheduled status (e.g., arrived/served).",
-      "target": "backend",
+      "text": "Update user-facing appointment booking hours text to clearly state the booking window as a continuous range using “06:00 AM to 11:00 PM IST” wording (not phrased in a way that could be interpreted as only two discrete times). Apply this phrasing anywhere the booking hours are presented to users (e.g., OP Registration booking rules and booking-hours error toast messaging).",
+      "target": "frontend",
       "source": {
         "messageIds": [
           "msg-4"
         ],
         "quotes": [
-          "there is no grace 5 minutes time  TO EXPIRY IF THE appointment time completes automatically expires"
+          "APPOINTMENTS BOOK 6 AM  TO 11 PM. NOT 6 AM AND 11 PM"
         ]
       },
       "acceptanceCriteria": [
-        "Backend logic updates any `scheduled` appointment to `expired` when `now >= appointment.time + 10 minutes`.",
-        "Expired appointments appear in `getAppointmentsByStatus(\"expired\")` without requiring any manual status update.",
-        "Expiring/expired computations no longer use any 5-minute grace period."
+        "The OP Registration page booking rules display booking hours using the phrase “06:00 AM to 11:00 PM IST”.",
+        "When backend validation fails due to booking-hours violation, the toast message uses “06:00 AM to 11:00 PM IST” phrasing."
       ]
     },
     {
       "id": "REQ-3",
-      "text": "Update backend `getExpiringAppointments(withinTime)` to reflect the new expiry model: it must return scheduled appointments whose time window end (appointment.time + 10 minutes) is within `withinTime` of the current time.",
+      "text": "Update the backend invalid-time trap message for appointment registration so it states the booking window in English using “06:00 AM to 11:00 PM IST” phrasing (continuous range), while still including the same-day-in-IST and future-time requirements.",
       "target": "backend",
       "source": {
         "messageIds": [
           "msg-4"
         ],
         "quotes": [
-          "... automatically expires ... on that 10 mins ..."
+          "APPOINTMENTS BOOK 6 AM  TO 11 PM. NOT 6 AM AND 11 PM"
         ]
       },
       "acceptanceCriteria": [
-        "Calling `getExpiringAppointments(withinTime)` only returns appointments with `status == \"scheduled\"`.",
-        "Appointments are included when `(appointment.time + 10 minutes - now) <= withinTime` and are excluded otherwise.",
-        "Appointments that already passed their window end are handled consistently with the new auto-expiry behavior (i.e., they are treated as expired, not expiring)."
-      ]
-    },
-    {
-      "id": "REQ-4",
-      "text": "Update the OP registration UI to match the new slot rules: show and enforce same-day booking, 06:00–23:00 booking hours, 10-minute slots, and remove any user-facing mention of a 5-minute grace period.",
-      "target": "frontend",
-      "source": {
-        "messageIds": [
-          "msg-4"
-        ],
-        "quotes": [
-          "we  only book appointment  on 6 AM -  11PM ... SAME DAY ... there is no grace 5 minutes time  TO EXPIRY ..."
-        ]
-      },
-      "acceptanceCriteria": [
-        "`frontend/src/pages/dashboard/OpRegistrationPage.tsx` no longer states “15-minute slots with a 5-minute grace period” and instead describes 10-minute slots and same-day booking within 06:00–23:00 in English.",
-        "`frontend/src/components/op/OpRegistrationForm.tsx` no longer displays “Grace Period 5 minutes after appointment time”.",
-        "The computed appointment time used during registration aligns to the backend’s 10-minute slot rules (so typical users do not hit alignment validation errors).",
-        "If a user attempts to register outside 06:00–23:00, the UI blocks submission and shows an English error message consistent with backend rules."
-      ]
-    },
-    {
-      "id": "REQ-5",
-      "text": "Update the expiry monitoring UI to remove the 5-minute grace-period countdown and instead show appointments nearing the end of their 10-minute time window, using the backend’s expiring-appointments query accordingly.",
-      "target": "frontend",
-      "source": {
-        "messageIds": [
-          "msg-4"
-        ],
-        "quotes": [
-          "there is no grace 5 minutes time  TO EXPIRY ... on that 10 mins"
-        ]
-      },
-      "acceptanceCriteria": [
-        "`frontend/src/components/expiry/ExpiryMonitoringList.tsx` no longer hardcodes 5 minutes as the expiring threshold and no longer describes “grace period (5 minutes after scheduled time)”.",
-        "The “Expiring Soon” section is driven by a 10-minute window model and labels/countdowns match that model in English.",
-        "No user-facing text refers to a “5-minute grace period.”"
+        "When registerAppointment rejects an invalid time, the trap message is in English and describes the rule as a time range “06:00 AM to 11:00 PM IST” (continuous range), plus same-day-in-IST and must-be-in-the-future requirements."
       ]
     }
   ],
   "constraints": [
-    "Backend must remain a single Motoko actor in `backend/main.mo`.",
-    "Do not edit files under `frontend/src/components/ui` or other paths listed in `frontend.immutablePaths`; compose existing components instead.",
-    "Use English for any user-facing UI text."
+    "Backend must remain a single Motoko actor in backend/main.mo; do not introduce additional backend services.",
+    "Do not edit frontend files under frontend/src/hooks/useInternetIdentity.ts(x), frontend/src/hooks/useActor.ts, frontend/src/main.tsx, or any files in frontend/src/components/ui (compose instead)."
   ],
   "nonGoals": [
-    "Do not change or redesign subscription activation/gating behavior beyond what is necessary for appointment registration to function.",
-    "Do not add third-party services (SMS, email, push notifications, maps, or external databases).",
-    "Do not implement real-time websockets; rely on existing polling via React Query refetch intervals."
+    "Adding a user-controlled appointment time picker UI (current flow may remain auto-scheduled) unless required to satisfy the booking-window behavior.",
+    "Changing subscription gating, authorization rules, or appointment capacity rules beyond what is needed to fix the time-window validation issue."
   ],
   "imageRequirements": {
     "required": [],

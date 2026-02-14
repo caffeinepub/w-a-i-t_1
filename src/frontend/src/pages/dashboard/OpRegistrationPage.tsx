@@ -17,8 +17,9 @@ export default function OpRegistrationPage() {
       <Alert>
         <Info className="h-4 w-4" />
         <AlertDescription>
-          Same-day registration only. Appointments can be booked between 06:00 AM and 11:00 PM.
-          Each appointment has a 10-minute window. Appointments automatically expire if the patient doesn't arrive within the 10-minute window.
+          <strong>Booking Rules:</strong> Only same-day appointments in IST are allowed. 
+          Appointments can be booked from 06:00 AM to 11:00 PM IST and must be in the future. 
+          Each appointment has a 10-minute window and automatically expires if the patient doesn't arrive within that window. 
           Maximum 2 appointments allowed per 10-minute slot.
         </AlertDescription>
       </Alert>

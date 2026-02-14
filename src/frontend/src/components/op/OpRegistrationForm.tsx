@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Card, CardContent } from '@/components/ui/card';
 import { CheckCircle } from 'lucide-react';
 import { toast } from 'sonner';
+import { parseAppointmentRegistrationError } from '../../utils/appointmentRegistrationErrors';
 
 const departments = [
   'general',
@@ -45,15 +46,6 @@ export default function OpRegistrationForm() {
       // Get time of day in milliseconds
       const timeOfDayMs = istTimeMs % (24 * 60 * 60 * 1000);
       
-      // Check if time is within 06:00-23:00 (6am = 6*60*60*1000ms, 11pm = 23*60*60*1000ms)
-      const sixAmMs = 6 * 60 * 60 * 1000;
-      const elevenPmMs = 23 * 60 * 60 * 1000;
-      
-      if (timeOfDayMs < sixAmMs || timeOfDayMs >= elevenPmMs) {
-        toast.error('Appointments can only be booked between 06:00 AM and 11:00 PM');
-        return;
-      }
-      
       // Align to 10-minute boundary in IST
       const tenMinutesMs = 10 * 60 * 1000;
       const remainder = timeOfDayMs % tenMinutesMs;
@@ -82,7 +74,7 @@ export default function OpRegistrationForm() {
       setDepartment('');
     } catch (error: any) {
       console.error('Registration error:', error);
-      const errorMessage = error?.message || 'Failed to register appointment. Please try again.';
+      const errorMessage = parseAppointmentRegistrationError(error?.message || '');
       toast.error(errorMessage);
     }
   };

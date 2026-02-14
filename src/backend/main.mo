@@ -6,12 +6,11 @@ import Runtime "mo:core/Runtime";
 import Time "mo:core/Time";
 import Order "mo:core/Order";
 import Iter "mo:core/Iter";
-import Migration "migration";
+
 import Nat "mo:core/Nat";
 import AccessControl "authorization/access-control";
 import MixinAuthorization "authorization/MixinAuthorization";
 
-(with migration = Migration.run)
 actor {
   type Department = {
     #general;
@@ -89,17 +88,29 @@ actor {
   let userProfiles = Map.empty<Principal, UserProfile>();
 
   let tenMinutesNanos = 10 * 60 * 1_000_000_000;
+  let IST_OFFSET_NANOS : Time.Time = (5 * 3600 + 30 * 60) * 1_000_000_000;
+  let NANOS_PER_DAY : Time.Time = 86400 * 1_000_000_000;
+  let BOOKING_WINDOW_START_IST : Time.Time = (6 * 3600) * 1_000_000_000;
+  let BOOKING_WINDOW_END_IST : Time.Time = (23 * 3600) * 1_000_000_000;
+
+  func isWithinISTTimeWindow(time : Time.Time) : Bool {
+    let nanosSinceEpoch = time + IST_OFFSET_NANOS;
+    let timeOfDay = nanosSinceEpoch % NANOS_PER_DAY;
+    timeOfDay >= BOOKING_WINDOW_START_IST and timeOfDay <= BOOKING_WINDOW_END_IST
+  };
 
   func isSelectableTime(time : Time.Time) : Bool {
     let now = Time.now();
-    let timeOfDayNanos = (time % 86400000000000) + 19800000000;
 
-    time > now and time - now < 23_600_000_000_000 and timeOfDayNanos >= 21_600_000_000_000 and timeOfDayNanos <= 82_800_000_000_000
+    // Check if appointment is today, in the future and within the IST window
+    let isSameDay = time > now and (time - now) < NANOS_PER_DAY;
+    isSameDay and isWithinISTTimeWindow(time)
   };
 
   func getWindowStart(time : Time.Time) : Time.Time {
-    let timeOfDayNanos = (time % 86400000000000) + 19800000000;
-    let remainder = timeOfDayNanos % tenMinutesNanos;
+    let nanosSinceEpoch = time + IST_OFFSET_NANOS;
+    let timeOfDay = nanosSinceEpoch % NANOS_PER_DAY;
+    let remainder = timeOfDay % tenMinutesNanos;
     time - remainder;
   };
 
@@ -190,7 +201,9 @@ actor {
     };
 
     if (not isSelectableTime(time)) {
-      Runtime.trap("Invalid time: Appointments must be for the same day and between 06:00 and 23:00");
+      Runtime.trap(
+        "Invalid time: Appointments must be for the same day in IST, between 06:00 AM and 11:00 PM IST, and must be in the future. Please ensure your time is within range."
+      );
     };
 
     let windowStart = getWindowStart(time);
